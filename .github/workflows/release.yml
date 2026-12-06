@@ -9,7 +9,7 @@ on:
       version:
         description: 'Version number (e.g. 1.2.3, without leading v)'
         required: true
-        default: '1.2.2'
+        default: '1.2.3'
 
 permissions:
   contents: write
@@ -32,9 +32,11 @@ jobs:
             $tag = "${{ github.ref_name }}"
             $v = $tag.TrimStart('v')
           }
+          $v4 = if ($v.Split('.').Count -eq 3) { "$v.0" } else { $v }
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version4=$v4" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          Write-Host "Building FixScreenshotHDR $tag (Version=$v)"
+          Write-Host "Building FixScreenshotHDR $tag (MSI=$v, MSIX=$v4)"
 
       - name: Setup .NET 8 SDK
         uses: actions/setup-dotnet@v4
@@ -53,45 +55,66 @@ jobs:
             -p:EnableCompressionInSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:DebugType=embedded `
-            -o publish\installer-x64
+            -o publish\win-x64
 
-      - name: Prepare Portable binary
+      - name: Build WiX MSI Installer (GitHub / WinGet)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item publish\installer-x64\FixScreenshotHDR.exe dist\FixScreenshotHDR-Portable.exe
+          dotnet tool install --global wix --version 5.*
+          wix build installer\wix\FixScreenshotHDR.wxs `
+            -arch x64 `
+            -d AppVersion=${{ steps.ver.outputs.version }} `
+            -d PublishDir=publish\win-x64 `
+            -o dist\FixScreenshotHDR-x64.msi
 
-      - name: Build Inno Setup Installer (winget-ready)
+      - name: Build MSIX Package (Microsoft Store)
         shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
         run: |
-          $iscc = Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
-          if (-not $iscc) {
-            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $idName = if ($env:MSIX_IDENTITY_NAME) { $env:MSIX_IDENTITY_NAME } else { "dantistruct.FixScreenshotHDR" }
+          $pub = if ($env:MSIX_PUBLISHER) { $env:MSIX_PUBLISHER } else { "CN=dantistruct" }
+
+          $stage = "publish\msix-stage"
+          New-Item -ItemType Directory -Force -Path "$stage\Assets" | Out-Null
+          Copy-Item publish\win-x64\FixScreenshotHDR.exe "$stage\FixScreenshotHDR.exe"
+          Copy-Item LICENSE "$stage\LICENSE"
+          Copy-Item installer\msix\Assets\* "$stage\Assets\"
+
+          $manifest = Get-Content installer\msix\AppxManifest.xml -Raw
+          $manifest = $manifest.Replace("__MSIX_IDENTITY_NAME__", $idName)
+          $manifest = $manifest.Replace("__MSIX_PUBLISHER__", $pub)
+          $manifest = $manifest.Replace("__MSIX_VERSION__", "${{ steps.ver.outputs.version4 }}")
+          Set-Content -Path "$stage\AppxManifest.xml" -Value $manifest -Encoding UTF8
+
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $makeappx) {
+            throw "makeappx.exe not found in Windows Kits"
           }
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup -y --no-progress
-            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          }
-          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" "/DPublishDir=..\publish\installer-x64" "/DOutputDir=..\dist" installer\FixScreenshotHDR.iss
+          & $makeappx pack /d $stage /p dist\FixScreenshotHDR-x64.msix /o
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Generate SHA256SUMS.txt
         shell: pwsh
         run: |
-          $setupHash = (Get-FileHash dist\FixScreenshotHDR-Setup-x64.exe -Algorithm SHA256).Hash.ToUpperInvariant()
-          $portableHash = (Get-FileHash dist\FixScreenshotHDR-Portable.exe -Algorithm SHA256).Hash.ToUpperInvariant()
+          $msiHash = (Get-FileHash dist\FixScreenshotHDR-x64.msi -Algorithm SHA256).Hash.ToUpperInvariant()
+          $msixHash = (Get-FileHash dist\FixScreenshotHDR-x64.msix -Algorithm SHA256).Hash.ToUpperInvariant()
           @(
-            "$setupHash  FixScreenshotHDR-Setup-x64.exe"
-            "$portableHash  FixScreenshotHDR-Portable.exe"
+            "$msiHash  FixScreenshotHDR-x64.msi"
+            "$msixHash  FixScreenshotHDR-x64.msix"
           ) | Set-Content -Path dist\SHA256SUMS.txt -Encoding ASCII
 
           "### Release Checksums (v${{ steps.ver.outputs.version }})" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "- **FixScreenshotHDR-Setup-x64.exe**: ``$setupHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "- **FixScreenshotHDR-Portable.exe**: ``$portableHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- **FixScreenshotHDR-x64.msi**: ``$msiHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- **FixScreenshotHDR-x64.msix**: ``$msixHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "### Submit / Update winget package" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "### Submit / Update WinGet package" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           '```powershell' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "wingetcreate update dantistruct.FixScreenshotHDR --version ${{ steps.ver.outputs.version }} --urls https://github.com/dantistruct/FixScreenshotHDR/releases/download/v${{ steps.ver.outputs.version }}/FixScreenshotHDR-Setup-x64.exe --submit" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "wingetcreate update dantistruct.FixScreenshotHDR --version ${{ steps.ver.outputs.version }} --urls https://github.com/dantistruct/FixScreenshotHDR/releases/download/v${{ steps.ver.outputs.version }}/FixScreenshotHDR-x64.msi --submit" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Upload build artifacts
@@ -99,8 +122,8 @@ jobs:
         with:
           name: FixScreenshotHDR-v${{ steps.ver.outputs.version }}
           path: |
-            dist/FixScreenshotHDR-Setup-x64.exe
-            dist/FixScreenshotHDR-Portable.exe
+            dist/FixScreenshotHDR-x64.msi
+            dist/FixScreenshotHDR-x64.msix
             dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -108,7 +131,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/FixScreenshotHDR-Setup-x64.exe
-            dist/FixScreenshotHDR-Portable.exe
+            dist/FixScreenshotHDR-x64.msi
+            dist/FixScreenshotHDR-x64.msix
             dist/SHA256SUMS.txt
           generate_release_notes: true

@@ -1,27 +1,23 @@
 # Created for winget-pkgs (https://github.com/microsoft/winget-pkgs)
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
-# Replace <SHA256_FROM_RELEASE> with the SHA-256 hash of FixScreenshotHDR-Setup-x64.exe from SHA256SUMS.txt
+# Replace <SHA256_FROM_RELEASE> with the SHA-256 hash of FixScreenshotHDR-x64.msi from SHA256SUMS.txt
 
 PackageIdentifier: dantistruct.FixScreenshotHDR
-PackageVersion: 1.2.2
-InstallerType: inno
+PackageVersion: 1.2.3
+InstallerType: wix
 UpgradeBehavior: install
-AppsAndFeaturesEntries:
-  - DisplayName: FixScreenshotHDR
-    Publisher: dantistruct
-    ProductCode: '{8F3B9C12-4D5A-4E81-A7C2-91B5E3F04A6D}_is1'
 Installers:
   - Architecture: x64
     Scope: user
-    InstallerUrl: https://github.com/dantistruct/FixScreenshotHDR/releases/download/v1.2.2/FixScreenshotHDR-Setup-x64.exe
+    InstallerUrl: https://github.com/dantistruct/FixScreenshotHDR/releases/download/v1.2.3/FixScreenshotHDR-x64.msi
     InstallerSha256: <SHA256_FROM_RELEASE>
     InstallerSwitches:
-      Custom: /CURRENTUSER
+      Custom: ALLUSERS=2 MSIINSTALLPERUSER=1
   - Architecture: x64
     Scope: machine
-    InstallerUrl: https://github.com/dantistruct/FixScreenshotHDR/releases/download/v1.2.2/FixScreenshotHDR-Setup-x64.exe
+    InstallerUrl: https://github.com/dantistruct/FixScreenshotHDR/releases/download/v1.2.3/FixScreenshotHDR-x64.msi
     InstallerSha256: <SHA256_FROM_RELEASE>
     InstallerSwitches:
-      Custom: /ALLUSERS
+      Custom: ALLUSERS=1
 ManifestType: installer
 ManifestVersion: 1.6.0
