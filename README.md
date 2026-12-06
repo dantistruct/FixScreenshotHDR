@@ -89,6 +89,10 @@ Built-in CLI diagnostics:
 
 Contributions via forks and pull requests are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR. All contributions are submitted under the repository's GNU GPLv3 license.
 
+## Acknowledgments
+
+Developed with AI assistance from **Antigravity (Gemini)**.
+
 ## License
 
 Copyright (C) 2026 **dantistruct**.  
