@@ -1,8 +1,28 @@
 # FixScreenshotHDR
 
+**Project Page & Interactive Before/After Showcase:** https://dantistruct.github.io/FixScreenshotHDR/
+
 **FixScreenshotHDR** (`v1.2.2`) is a lightweight, fast Windows 10/11 screenshot utility that solves the blown-out / washed-out SDR screenshot bug when **Windows HDR** is enabled.
 
 When HDR is active, Windows scales SDR desktop content inside an `R16G16B16A16_FLOAT` (scRGB) framebuffer by each monitor's `SDRWhiteLevel` (`1.0x` to `6.0x+`, often `3.75x` / `4.25x`). Screenshot tools that capture raw frames or apply naive tone curves blow out mid-tones and whites to pure `#FFFFFF`. FixScreenshotHDR queries each monitor's live Windows CCD `SDRWhiteLevel` and maps pixel values back to true-to-life sRGB/SDR — capturing your desktop accurately at full speed without washing out whites.
+
+---
+
+## Before & After Examples
+
+Try the interactive split slider on the **[Project Page](https://dantistruct.github.io/FixScreenshotHDR/#compare)**, or compare side-by-side below:
+
+### Daylight Photo (Bright Sky, Foam & Pebbles)
+
+| Before — Windows Snipping Tool (Blown Out) | After — FixScreenshotHDR (Clean SDR) |
+| :---: | :---: |
+| ![Blown-out beach screenshot from Windows Snipping Tool](docs/images/beach-before.jpg) | ![Clean beach screenshot from FixScreenshotHDR](docs/images/beach-after.jpg) |
+
+### HDR Gaming (Diablo II: Resurrected Highlights & Shadows)
+
+| Before — Windows Snipping Tool (Blown Out) | After — FixScreenshotHDR (Clean SDR) |
+| :---: | :---: |
+| ![Blown-out game screenshot from Windows Snipping Tool](docs/images/game-before.jpg) | ![Clean game screenshot from FixScreenshotHDR](docs/images/game-after.jpg) |
 
 ---
 
