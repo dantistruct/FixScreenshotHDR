@@ -209,28 +209,6 @@
       text-align: center;
     }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.36rem 0.9rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--hairline);
-      color: var(--green-soft);
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      margin-bottom: 1.35rem;
-    }
-
-    .eyebrow-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--grad);
-    }
-
     h1 {
       margin: 0 auto 1rem;
       max-width: 780px;
@@ -332,39 +310,6 @@
       margin: 0;
       color: var(--text-secondary);
       max-width: 650px;
-    }
-
-    /* Mode Switcher */
-    .mode-switch {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 12px;
-      background: var(--rail);
-      border: 1px solid var(--hairline);
-      gap: 4px;
-    }
-
-    .mode-btn {
-      border: 0;
-      border-radius: 9px;
-      padding: 0.5rem 1rem;
-      font: inherit;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      background: transparent;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .mode-btn:hover {
-      color: var(--text-primary);
-      background: var(--card-alt);
-    }
-
-    .mode-btn.is-active {
-      background: var(--grad);
-      color: var(--text-on-accent);
     }
 
     /* Before / After Cards */
@@ -523,57 +468,6 @@
       background: rgba(20, 20, 22, 0.86);
       color: var(--green-soft);
       border: 1px solid rgba(74, 222, 128, 0.48);
-    }
-
-    /* Side-by-Side Grid */
-    .ba-side-grid {
-      display: none;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .compare-stack.is-side-by-side .ba-slider {
-      display: none;
-    }
-
-    .compare-stack.is-side-by-side .preset-group {
-      display: none;
-    }
-
-    .compare-stack.is-side-by-side .ba-side-grid {
-      display: grid;
-    }
-
-    .side-frame {
-      margin: 0;
-      background: var(--rail);
-      border: 1px solid var(--divider);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .side-frame figcaption {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.58rem 0.9rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border-bottom: 1px solid var(--divider);
-    }
-
-    .side-frame.is-before figcaption {
-      color: var(--danger);
-    }
-
-    .side-frame.is-after figcaption {
-      color: var(--green-soft);
-    }
-
-    .side-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
     }
 
     /* How It Works & Features */
@@ -779,7 +673,6 @@
       .nav-links {
         display: none;
       }
-      .ba-side-grid,
       .grid-4,
       .grid-3,
       .grid-2,
@@ -844,10 +737,6 @@
     <section class="hero">
       <div class="container">
         <div class="hero-box">
-          <div class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>Windows 10 / 11 · Open Source (GPLv3) · v1.2.2</span>
-          </div>
           <h1>Fix <span class="hero-accent">Blown-Out HDR Screenshots</span> on Windows.</h1>
           <p class="hero-sub">
             Tired of Windows Snipping Tool washing out sky gradients, white pages, and HDR games? FixScreenshotHDR intercepts
@@ -899,11 +788,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Before &amp; After Examples</h2>
-            <p class="section-sub">Drag the divider (or switch to Side-by-Side) to compare standard blown-out Windows Snipping Tool captures against FixScreenshotHDR with Windows HDR enabled.</p>
-          </div>
-          <div class="mode-switch" role="group" aria-label="Comparison view mode">
-            <button type="button" class="mode-btn is-active" id="modeSliderBtn">Interactive Slider</button>
-            <button type="button" class="mode-btn" id="modeSideBtn">Side by Side</button>
+            <p class="section-sub">Drag the divider below to compare standard blown-out Windows Snipping Tool captures against FixScreenshotHDR with Windows HDR enabled.</p>
           </div>
         </div>
 
@@ -930,23 +815,6 @@
               <div class="ba-divider" aria-hidden="true"></div>
               <div class="ba-knob" aria-hidden="true">&harr;</div>
             </div>
-
-            <div class="ba-side-grid">
-              <figure class="side-frame is-before">
-                <figcaption>
-                  <span>Before · Windows Snipping Tool</span>
-                  <span>Washed Out / Clipped</span>
-                </figcaption>
-                <img src="./images/beach-before.jpg" alt="Blown-out beach screenshot captured by Windows Snipping Tool" loading="lazy" />
-              </figure>
-              <figure class="side-frame is-after">
-                <figcaption>
-                  <span>After · FixScreenshotHDR</span>
-                  <span>Normalized SDR Color</span>
-                </figcaption>
-                <img src="./images/beach-after.jpg" alt="Clean beach screenshot captured by FixScreenshotHDR" loading="lazy" />
-              </figure>
-            </div>
           </article>
 
           <!-- Example 2: HDR Gaming -->
@@ -970,23 +838,6 @@
               <span class="ba-tag ba-tag-after">After · FixScreenshotHDR</span>
               <div class="ba-divider" aria-hidden="true"></div>
               <div class="ba-knob" aria-hidden="true">&harr;</div>
-            </div>
-
-            <div class="ba-side-grid">
-              <figure class="side-frame is-before">
-                <figcaption>
-                  <span>Before · Windows Snipping Tool</span>
-                  <span>Blown-Out Highlights</span>
-                </figcaption>
-                <img src="./images/game-before.jpg" alt="Blown-out Diablo II Resurrected screenshot captured by Windows Snipping Tool" loading="lazy" />
-              </figure>
-              <figure class="side-frame is-after">
-                <figcaption>
-                  <span>After · FixScreenshotHDR</span>
-                  <span>Preserved Portal &amp; Lava Detail</span>
-                </figcaption>
-                <img src="./images/game-after.jpg" alt="Clean Diablo II Resurrected screenshot captured by FixScreenshotHDR" loading="lazy" />
-              </figure>
             </div>
           </article>
         </div>
@@ -1141,19 +992,6 @@
 
   <script>
     (function () {
-      const stack = document.getElementById("compareStack");
-      const modeSliderBtn = document.getElementById("modeSliderBtn");
-      const modeSideBtn = document.getElementById("modeSideBtn");
-
-      function setViewMode(sideBySide) {
-        stack.classList.toggle("is-side-by-side", sideBySide);
-        modeSliderBtn.classList.toggle("is-active", !sideBySide);
-        modeSideBtn.classList.toggle("is-active", sideBySide);
-      }
-
-      modeSliderBtn.addEventListener("click", () => setViewMode(false));
-      modeSideBtn.addEventListener("click", () => setViewMode(true));
-
       function setSliderPercent(slider, pct) {
         const clamped = Math.max(0, Math.min(100, pct));
         slider.style.setProperty("--pos", clamped.toFixed(2) + "%");
@@ -1216,7 +1054,6 @@
           const slider = document.getElementById(btn.getAttribute("data-target"));
           const val = parseFloat(btn.getAttribute("data-val") || "50");
           if (slider) {
-            setViewMode(false);
             setSliderPercent(slider, val);
           }
         });
