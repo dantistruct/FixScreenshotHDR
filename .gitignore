@@ -1,0 +1,34 @@
+# Unrelated project / local archives accidentally in workspace
+Diablo2_LoD_Display/
+*.sc
+*.sc.bak
+*.sc.lock
+*.3mf
+*.step
+*.stl
+*.zip
+
+# Build artifacts & published binaries (distributed via GitHub Releases)
+bin/
+obj/
+out/
+publish/
+[Bb]in/
+[Oo]bj/
+FixScreenshotHDR.exe
+Share/*.exe
+
+# Visual Studio / VS Code / JetBrains / User files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.log
+*.tmp
+~*
+Thumbs.db
+Desktop.ini

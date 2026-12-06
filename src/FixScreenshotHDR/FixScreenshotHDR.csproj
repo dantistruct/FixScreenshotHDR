@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <AssemblyName>FixScreenshotHDR</AssemblyName>
+    <RootNamespace>FixScreenshotHDR</RootNamespace>
+    <Version>1.2.2</Version>
+    <Product>FixScreenshotHDR</Product>
+    <Company>dantistruct</Company>
+    <Authors>dantistruct</Authors>
+    <Copyright>Copyright (c) 2026 dantistruct</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/dantistruct/FixScreenshotHDR</RepositoryUrl>
+    <Description>Lightweight HDR-to-SDR screenshot capture utility with Win+Shift+S and PrintScreen override.</Description>
+  </PropertyGroup>
+
+</Project>

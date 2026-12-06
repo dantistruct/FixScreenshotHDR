@@ -1,0 +1,75 @@
+# FixScreenshotHDR
+
+**FixScreenshotHDR** (`v1.2.2`) is a lightweight, fast Windows 10/11 screenshot utility that solves the blown-out / washed-out SDR screenshot bug when **Windows HDR** is enabled.
+
+When HDR is active, Windows scales SDR desktop content inside an `R16G16B16A16_FLOAT` (scRGB) framebuffer by each monitor's `SDRWhiteLevel` (`1.0x` to `6.0x+`, often `3.75x` / `4.25x`). Screenshot tools that capture raw frames or apply naive tone curves blow out mid-tones and whites to pure `#FFFFFF`. FixScreenshotHDR queries each monitor's live Windows CCD `SDRWhiteLevel` and maps pixel values back to true-to-life sRGB/SDR — capturing your desktop accurately at full speed without washing out whites.
+
+---
+
+## Key Features
+
+- **Per-Monitor DXGI FP16 -> SDR Engine**: Captures on-demand via `IDXGIOutput5::DuplicateOutput1` with per-display Win32 CCD (`DisplayConfigGetDeviceInfo`) luminance scaling and a precomputed 64 KB L1-cached half-float LUT.
+- **Two Color Tone Modes**:
+  - **SDR-Exact (1:1)**: Exact SDR color recovery so whites and UI grays match standard captures pixel-for-pixel.
+  - **HDR Highlight Roll-Off**: Smoothly compresses specular `> 0.85x` HDR highlights from games and HDR video while keeping SDR UI text crisp.
+- **Seamless Shortcut Replacement & Master Switch**: Global low-level hooks (`WH_KEYBOARD_LL` + `RegisterHotKey` fallback) let you intercept `Win + Shift + S` and `PrintScreen` cleanly, or flip the master **ON / OFF** switch anytime to pass keys back to Windows' built-in Snipping Tool.
+- **Native Monitor Refresh-Rate Clipping (`60–500 Hz`)**: Uses pre-computed 32-bit DIBSection surfaces, 4-strip delta dirty-rectangle `BitBlt` rendering, and DWM VBlank (`DwmFlush`) / high-resolution waitable timer pacing so region dragging updates smoothly at `144 Hz`, `240 Hz`, or any monitor refresh rate with a clean neutral-gray overlay.
+- **Windows Notification Center + Snipping Tool Editor Integration**: Copies lossless PNG + DIB to the clipboard, sends native interactive notifications to `Win + N`, and opens any capture directly inside the built-in Windows 11 **Snipping Tool Editor** for markup, cropping, and sharing.
+- **Zero External Dependencies**: Pure `.NET 8` + Win32/DXGI/D3D11/WinRT interop — no WebView2, Electron, or third-party NuGet bloat.
+
+---
+
+## Download
+
+Grab pre-built binaries from the [Latest GitHub Release (`v1.2.2`)](https://github.com/dantistruct/FixScreenshotHDR/releases/latest):
+
+| File | Description |
+| --- | --- |
+| **`FixScreenshotHDR-Portable.exe`** | Self-contained single executable (`win-x64`). No `.NET` runtime installation required — ideal for sharing and quick launch. |
+| **`FixScreenshotHDR.exe`** | Lightweight ReadyToRun single executable (`< 1 MB`). Requires the [.NET 8 Desktop Runtime (`x64`)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). |
+| **`SHA256SUMS.txt`** | Checksums for verifying downloaded binaries. |
+
+### Quick Start
+
+1. Download **`FixScreenshotHDR-Portable.exe`** (or `FixScreenshotHDR.exe`).
+2. Double-click to open the Control Center (`v1.2.2`), flip the master switch **Active** / **Inactive**, adjust shortcuts (`Win+Shift+S`, `PrintScreen`, `Ctrl+Shift+S`), or toggle **Start with Windows**.
+3. Press **`Win + Shift + S`** (or **`PrintScreen`**) to snip a region (`R`), window (`W`), monitor (`F`), or all screens (`A`).
+4. Click the Windows notification (or click any item under **History**) to open that exact capture in the Windows Snipping Tool Editor.
+
+---
+
+## Building from Source & Self-Tests
+
+Requires the [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) on Windows 10/11 (`x64`):
+
+```powershell
+# Build Release
+dotnet build src\FixScreenshotHDR\FixScreenshotHDR.csproj -c Release
+
+# Publish framework-dependent single-file binary
+dotnet publish src\FixScreenshotHDR\FixScreenshotHDR.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:DebugType=embedded -o .
+
+# Publish self-contained portable single-file binary
+dotnet publish src\FixScreenshotHDR\FixScreenshotHDR.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=embedded -o Share
+```
+
+Built-in CLI diagnostics:
+
+```powershell
+# Print live CCD / DXGI per-monitor HDR luminance telemetry
+.\FixScreenshotHDR.exe --status | Out-Host
+
+# Run the 9-part automated self-test suite (tone mapping, GPU staging speed, 240Hz overlay benchmark, toast/editor bindings)
+.\FixScreenshotHDR.exe --self-test | Out-Host
+```
+
+---
+
+## Contributing
+
+Contributions via forks and pull requests are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR. All contributions are submitted under the repository's GNU GPLv3 license.
+
+## License
+
+Copyright (C) 2026 **dantistruct**.  
+Licensed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)**. See [LICENSE](LICENSE) for full terms — forks, redistribution, and modifications must preserve original copyright notices, attribution, and full source code disclosure under the same license.
