@@ -33,7 +33,7 @@ Try the interactive split slider on the **[Project Page](https://dantistruct.git
   - **SDR-Exact (1:1)**: Exact SDR color recovery so whites and UI grays match standard captures pixel-for-pixel.
   - **HDR Highlight Roll-Off**: Smoothly compresses specular `> 0.85x` HDR highlights from games and HDR video while keeping SDR UI text crisp.
 - **Seamless Shortcut Replacement & Master Switch**: Global low-level hooks (`WH_KEYBOARD_LL` + `RegisterHotKey` fallback) let you intercept `Win + Shift + S` and `PrintScreen` cleanly, or flip the master **ON / OFF** switch anytime to pass keys back to Windows' built-in Snipping Tool.
-- **Native Monitor Refresh-Rate Clipping (`60–500 Hz`)**: Uses pre-computed 32-bit DIBSection surfaces, 4-strip delta dirty-rectangle `BitBlt` rendering, and DWM VBlank (`DwmFlush`) / high-resolution waitable timer pacing so region dragging updates smoothly at `144 Hz`, `240 Hz`, or any monitor refresh rate with a clean neutral-gray overlay.
+- **Native Monitor Refresh-Rate Clipping (`60–500 Hz`)**: Uses pre-computed BGRA DIBSection surfaces, 4-strip delta dirty-rectangle `BitBlt` rendering, and DWM VBlank (`DwmFlush`) / high-resolution waitable timer pacing so region dragging updates smoothly at `144 Hz`, `240 Hz`, or any monitor refresh rate with a clean neutral-gray overlay.
 - **Windows Notification Center + Snipping Tool Editor Integration**: Copies lossless PNG + DIB to the clipboard, sends native interactive notifications to `Win + N`, and opens any capture directly inside the built-in Windows 11 **Snipping Tool Editor** for markup, cropping, and sharing.
 - **Zero External Dependencies**: Pure `.NET 8` + Win32/DXGI/D3D11/WinRT interop — no WebView2, Electron, or third-party NuGet bloat.
 
@@ -41,12 +41,12 @@ Try the interactive split slider on the **[Project Page](https://dantistruct.git
 
 ## Download
 
-Grab pre-built binaries from the [Latest GitHub Release (`v1.2.2`)](https://github.com/dantistruct/FixScreenshotHDR/releases/latest):
+Grab 64-bit (`x64`) Windows 10/11 binaries from the [Latest GitHub Release (`v1.2.2`)](https://github.com/dantistruct/FixScreenshotHDR/releases/latest):
 
 | File | Description |
 | --- | --- |
-| **`FixScreenshotHDR-Portable.exe`** | Self-contained single executable (`win-x64`). No `.NET` runtime installation required — ideal for sharing and quick launch. |
-| **`FixScreenshotHDR.exe`** | Lightweight ReadyToRun single executable (`< 1 MB`). Requires the [.NET 8 Desktop Runtime (`x64`)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). |
+| **`FixScreenshotHDR-Portable.exe`** | Self-contained 64-bit (`win-x64`) single executable for Windows 10/11 64-bit only. No `.NET` runtime installation required — ideal for sharing and quick launch. |
+| **`FixScreenshotHDR.exe`** | Lightweight 64-bit (`win-x64`) ReadyToRun single executable (`< 1 MB`) for Windows 10/11 64-bit only. Requires the [.NET 8 Desktop Runtime (`x64`)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). |
 | **`SHA256SUMS.txt`** | Checksums for verifying downloaded binaries. |
 
 ### Quick Start
