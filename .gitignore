@@ -12,6 +12,7 @@ Diablo2_LoD_Display/
 bin/
 obj/
 out/
+dist/
 publish/
 [Bb]in/
 [Oo]bj/

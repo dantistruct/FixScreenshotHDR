@@ -39,20 +39,26 @@ Try the interactive split slider on the **[Project Page](https://dantistruct.git
 
 ---
 
-## Download
+## Download & Install
 
-Grab 64-bit (`x64`) Windows 10/11 binaries from the [Latest GitHub Release (`v1.2.2`)](https://github.com/dantistruct/FixScreenshotHDR/releases/latest):
+### Install via WinGet (Recommended)
+```powershell
+winget install dantistruct.FixScreenshotHDR
+```
+
+### Direct Downloads (`x64`)
+Grab 64-bit (`x64`) Windows 10/11 releases from the [Latest GitHub Release](https://github.com/dantistruct/FixScreenshotHDR/releases/latest):
 
 | File | Description |
 | --- | --- |
-| **`FixScreenshotHDR-Portable.exe`** | Self-contained 64-bit (`win-x64`) single executable for Windows 10/11 64-bit only. No `.NET` runtime installation required — ideal for sharing and quick launch. |
-| **`FixScreenshotHDR.exe`** | Lightweight 64-bit (`win-x64`) ReadyToRun single executable (`< 1 MB`) for Windows 10/11 64-bit only. Requires the [.NET 8 Desktop Runtime (`x64`)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). |
+| **`FixScreenshotHDR-Setup-x64.exe`** | Standard 64-bit (`win-x64`) Windows installer (Inno Setup, WinGet-compatible). Installs per-user by default (no admin required) or machine-wide, adds Start Menu integration & clean Apps & Features uninstall, and requires no `.NET` runtime installation. |
+| **`FixScreenshotHDR-Portable.exe`** | Self-contained 64-bit (`win-x64`) single executable for Windows 10/11. No installation or `.NET` runtime required — ideal for USB drives, testing, and quick sharing. |
 | **`SHA256SUMS.txt`** | Checksums for verifying downloaded binaries. |
 
 ### Quick Start
 
-1. Download **`FixScreenshotHDR-Portable.exe`** (or `FixScreenshotHDR.exe`).
-2. Double-click to open the Control Center (`v1.2.2`), flip the master switch **Active** / **Inactive**, adjust shortcuts (`Win+Shift+S`, `PrintScreen`, `Ctrl+Shift+S`), or toggle **Start with Windows**.
+1. Install via **`winget install dantistruct.FixScreenshotHDR`**, run **`FixScreenshotHDR-Setup-x64.exe`**, or launch **`FixScreenshotHDR-Portable.exe`** directly.
+2. Open **FixScreenshotHDR** to toggle the master switch (**Active** / **Inactive**), adjust shortcuts (`Win+Shift+S`, `PrintScreen`, `Ctrl+Shift+S`), or enable **Start with Windows**.
 3. Press **`Win + Shift + S`** (or **`PrintScreen`**) to snip a region (`R`), window (`W`), monitor (`F`), or all screens (`A`).
 4. Click the Windows notification (or click any item under **History**) to open that exact capture in the Windows Snipping Tool Editor.
 

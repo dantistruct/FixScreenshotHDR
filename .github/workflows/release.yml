@@ -1,0 +1,114 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number (e.g. 1.2.3, without leading v)'
+        required: true
+        default: '1.2.2'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $v = "${{ inputs.version }}".TrimStart('v')
+            $tag = "v$v"
+          } else {
+            $tag = "${{ github.ref_name }}"
+            $v = $tag.TrimStart('v')
+          }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Building FixScreenshotHDR $tag (Version=$v)"
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish self-contained win-x64 binary
+        shell: pwsh
+        run: |
+          dotnet publish src\FixScreenshotHDR\FixScreenshotHDR.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Version=${{ steps.ver.outputs.version }} `
+            -p:PublishSingleFile=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=embedded `
+            -o publish\installer-x64
+
+      - name: Prepare Portable binary
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item publish\installer-x64\FixScreenshotHDR.exe dist\FixScreenshotHDR-Portable.exe
+
+      - name: Build Inno Setup Installer (winget-ready)
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc) {
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" "/DPublishDir=..\publish\installer-x64" "/DOutputDir=..\dist" installer\FixScreenshotHDR.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $setupHash = (Get-FileHash dist\FixScreenshotHDR-Setup-x64.exe -Algorithm SHA256).Hash.ToUpperInvariant()
+          $portableHash = (Get-FileHash dist\FixScreenshotHDR-Portable.exe -Algorithm SHA256).Hash.ToUpperInvariant()
+          @(
+            "$setupHash  FixScreenshotHDR-Setup-x64.exe"
+            "$portableHash  FixScreenshotHDR-Portable.exe"
+          ) | Set-Content -Path dist\SHA256SUMS.txt -Encoding ASCII
+
+          "### Release Checksums (v${{ steps.ver.outputs.version }})" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- **FixScreenshotHDR-Setup-x64.exe**: ``$setupHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- **FixScreenshotHDR-Portable.exe**: ``$portableHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "### Submit / Update winget package" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          '```powershell' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "wingetcreate update dantistruct.FixScreenshotHDR --version ${{ steps.ver.outputs.version }} --urls https://github.com/dantistruct/FixScreenshotHDR/releases/download/v${{ steps.ver.outputs.version }}/FixScreenshotHDR-Setup-x64.exe --submit" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: FixScreenshotHDR-v${{ steps.ver.outputs.version }}
+          path: |
+            dist/FixScreenshotHDR-Setup-x64.exe
+            dist/FixScreenshotHDR-Portable.exe
+            dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/FixScreenshotHDR-Setup-x64.exe
+            dist/FixScreenshotHDR-Portable.exe
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
