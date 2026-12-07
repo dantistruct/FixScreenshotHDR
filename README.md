@@ -2,7 +2,7 @@
 
 **Project Page & Interactive Before/After Showcase:** https://dantistruct.github.io/FixScreenshotHDR/
 
-**FixScreenshotHDR** (`v1.2.3`) is a lightweight, fast Windows 10/11 screenshot utility that solves the blown-out / washed-out SDR screenshot bug when **Windows HDR** is enabled.
+**FixScreenshotHDR** (`v1.2.4`) is a lightweight, fast Windows 10/11 screenshot utility that solves the blown-out / washed-out SDR screenshot bug when **Windows HDR** is enabled.
 
 When HDR is active, Windows scales SDR desktop content inside an `R16G16B16A16_FLOAT` (scRGB) framebuffer by each monitor's `SDRWhiteLevel` (`1.0x` to `6.0x+`, often `3.75x` / `4.25x`). Screenshot tools that capture raw frames or apply naive tone curves blow out mid-tones and whites to pure `#FFFFFF`. FixScreenshotHDR queries each monitor's live Windows CCD `SDRWhiteLevel` and maps pixel values back to true-to-life sRGB/SDR — capturing your desktop accurately at full speed without washing out whites.
 
@@ -45,7 +45,7 @@ Grab the 64-bit (`x64`) Windows 10/11 installer directly from the [Latest GitHub
 
 | File | Description |
 | --- | --- |
-| **`FixScreenshotHDR-x64.msi`** | Standard 64-bit (`win-x64`) Windows Installer (WiX). Supports per-user (no admin required) or machine-wide installation, Start Menu integration, clean Apps & Features uninstall, and requires no `.NET` runtime installation. |
+| **`FixScreenshotHDR-x64.msi`** | Lightweight (~1 MB) 64-bit (`win-x64`) Windows Installer (WiX). Checks for `.NET 8 Desktop Runtime (x64)` automatically and offers one-click installation (or Cancel) before installing/updating, with Start Menu integration and clean Apps & Features uninstall. |
 | **`SHA256SUMS.txt`** | Checksums for verifying downloaded packages. |
 
 ### Quick Start

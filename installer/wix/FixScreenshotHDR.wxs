@@ -12,6 +12,18 @@
       DowngradeErrorMessage="A newer version of FixScreenshotHDR is already installed."
       Schedule="afterInstallInitialize" />
 
+    <Binary Id="DotNet8PrereqExe" SourceFile="$(var.PrereqExe)" />
+    <CustomAction
+      Id="EnsureDotNet8DesktopRuntime"
+      BinaryRef="DotNet8PrereqExe"
+      ExeCommand=""
+      Execute="immediate"
+      Return="check" />
+
+    <InstallUISequence>
+      <Custom Action="EnsureDotNet8DesktopRuntime" Before="ExecuteAction" Condition="NOT Installed AND NOT REMOVE=&quot;ALL&quot;" />
+    </InstallUISequence>
+
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="AppIcon.ico" SourceFile="src\FixScreenshotHDR\Assets\AppIcon.ico" />

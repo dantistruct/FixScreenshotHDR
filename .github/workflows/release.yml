@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version number (e.g. 1.2.3, without leading v)'
+        description: 'Version number (e.g. 1.2.4, without leading v)'
         required: true
-        default: '1.2.3'
+        default: '1.2.4'
 
 permissions:
   contents: write
@@ -40,21 +40,34 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Publish self-contained win-x64 binary
+      - name: Publish framework-dependent win-x64 binary
         shell: pwsh
         run: |
           dotnet publish src\FixScreenshotHDR\FixScreenshotHDR.csproj `
             -c Release `
             -r win-x64 `
-            --self-contained true `
+            --self-contained false `
             -p:Version=${{ steps.ver.outputs.version }} `
             -p:PublishSingleFile=true `
-            -p:EnableCompressionInSingleFile=true `
-            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:PublishReadyToRun=true `
             -p:DebugType=embedded `
             -o publish\win-x64
 
-      - name: Build WiX MSI Installer (GitHub / WinGet)
+      - name: Build .NET 8 Prerequisite Helper
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path publish\prereq | Out-Null
+          $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          if (-not (Test-Path $csc)) {
+            throw ".NET Framework 4.x csc.exe not found at $csc"
+          }
+          & $csc /nologo /target:winexe /platform:x64 /optimize+ `
+            /out:publish\prereq\DotNet8Prereq.exe `
+            /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Net.Http.dll `
+            installer\prereq\DotNet8Prereq.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build WiX MSI Installer (x64)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
@@ -63,6 +76,7 @@ jobs:
             -arch x64 `
             -d AppVersion=${{ steps.ver.outputs.version }} `
             -d PublishDir=publish\win-x64 `
+            -d PrereqExe=publish\prereq\DotNet8Prereq.exe `
             -o dist\FixScreenshotHDR-x64.msi
 
       - name: Generate SHA256SUMS.txt
@@ -75,11 +89,6 @@ jobs:
 
           "### Release Checksums (v${{ steps.ver.outputs.version }})" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "- **FixScreenshotHDR-x64.msi**: ``$msiHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "### Submit / Update WinGet package" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          '```powershell' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "wingetcreate update dantistruct.FixScreenshotHDR --version ${{ steps.ver.outputs.version }} --urls https://github.com/dantistruct/FixScreenshotHDR/releases/download/v${{ steps.ver.outputs.version }}/FixScreenshotHDR-x64.msi --submit" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

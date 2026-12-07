@@ -15,7 +15,7 @@
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <AssemblyName>FixScreenshotHDR</AssemblyName>
     <RootNamespace>FixScreenshotHDR</RootNamespace>
-    <Version>1.2.3</Version>
+    <Version>1.2.4</Version>
     <Product>FixScreenshotHDR</Product>
     <Company>dantistruct</Company>
     <Authors>dantistruct</Authors>

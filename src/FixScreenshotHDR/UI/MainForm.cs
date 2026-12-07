@@ -714,7 +714,7 @@ public sealed class MainForm : Form
 
         var setFooterInfo = new Label
         {
-            Text = "FixScreenshotHDR v1.2.2  •  DXGI FP16 Per-Monitor Engine",
+            Text = "FixScreenshotHDR v1.2.4  •  DXGI FP16 Per-Monitor Engine",
             Font = ThemePalette.ResolveFont("Segoe UI Variable Text", 8.25f),
             ForeColor = ThemePalette.TextMuted,
             BackColor = ThemePalette.CanvasBg,
