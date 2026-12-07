@@ -25,12 +25,13 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") {
-            "v$("${{ inputs.version }}".TrimStart('v'))"
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $v = "${{ inputs.version }}".TrimStart('v')
+            $tag = "v$v"
           } else {
-            "${{ github.ref_name }}"
+            $tag = "${{ github.ref_name }}"
+            $v = $tag.TrimStart('v')
           }
-          $v = $tag.TrimStart('v')
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           Write-Host "Building FixScreenshotHDR $tag (MSI=$v)"
