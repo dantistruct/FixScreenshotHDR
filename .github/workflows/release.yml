@@ -25,18 +25,15 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
-            $v = "${{ inputs.version }}".TrimStart('v')
-            $tag = "v$v"
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "v$("${{ inputs.version }}".TrimStart('v'))"
           } else {
-            $tag = "${{ github.ref_name }}"
-            $v = $tag.TrimStart('v')
+            "${{ github.ref_name }}"
           }
-          $v4 = if ($v.Split('.').Count -eq 3) { "$v.0" } else { $v }
+          $v = $tag.TrimStart('v')
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          "version4=$v4" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          Write-Host "Building FixScreenshotHDR $tag (MSI=$v, MSIX=$v4)"
+          Write-Host "Building FixScreenshotHDR $tag (MSI=$v)"
 
       - name: Setup .NET 8 SDK
         uses: actions/setup-dotnet@v4
@@ -68,49 +65,16 @@ jobs:
             -d PublishDir=publish\win-x64 `
             -o dist\FixScreenshotHDR-x64.msi
 
-      - name: Build MSIX Package (Microsoft Store)
-        shell: pwsh
-        env:
-          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
-          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
-        run: |
-          $idName = if ($env:MSIX_IDENTITY_NAME) { $env:MSIX_IDENTITY_NAME } else { "dantistruct.FixScreenshotHDR" }
-          $pub = if ($env:MSIX_PUBLISHER) { $env:MSIX_PUBLISHER } else { "CN=dantistruct" }
-
-          $stage = "publish\msix-stage"
-          New-Item -ItemType Directory -Force -Path "$stage\Assets" | Out-Null
-          Copy-Item publish\win-x64\FixScreenshotHDR.exe "$stage\FixScreenshotHDR.exe"
-          Copy-Item LICENSE "$stage\LICENSE"
-          Copy-Item installer\msix\Assets\* "$stage\Assets\"
-
-          $manifest = Get-Content installer\msix\AppxManifest.xml -Raw
-          $manifest = $manifest.Replace("__MSIX_IDENTITY_NAME__", $idName)
-          $manifest = $manifest.Replace("__MSIX_PUBLISHER__", $pub)
-          $manifest = $manifest.Replace("__MSIX_VERSION__", "${{ steps.ver.outputs.version4 }}")
-          Set-Content -Path "$stage\AppxManifest.xml" -Value $manifest -Encoding UTF8
-
-          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
-            Sort-Object FullName -Descending |
-            Select-Object -First 1 -ExpandProperty FullName
-          if (-not $makeappx) {
-            throw "makeappx.exe not found in Windows Kits"
-          }
-          & $makeappx pack /d $stage /p dist\FixScreenshotHDR-x64.msix /o
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
       - name: Generate SHA256SUMS.txt
         shell: pwsh
         run: |
           $msiHash = (Get-FileHash dist\FixScreenshotHDR-x64.msi -Algorithm SHA256).Hash.ToUpperInvariant()
-          $msixHash = (Get-FileHash dist\FixScreenshotHDR-x64.msix -Algorithm SHA256).Hash.ToUpperInvariant()
           @(
             "$msiHash  FixScreenshotHDR-x64.msi"
-            "$msixHash  FixScreenshotHDR-x64.msix"
           ) | Set-Content -Path dist\SHA256SUMS.txt -Encoding ASCII
 
           "### Release Checksums (v${{ steps.ver.outputs.version }})" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "- **FixScreenshotHDR-x64.msi**: ``$msiHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "- **FixScreenshotHDR-x64.msix**: ``$msixHash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "### Submit / Update WinGet package" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           '```powershell' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
@@ -123,7 +87,6 @@ jobs:
           name: FixScreenshotHDR-v${{ steps.ver.outputs.version }}
           path: |
             dist/FixScreenshotHDR-x64.msi
-            dist/FixScreenshotHDR-x64.msix
             dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -132,6 +95,5 @@ jobs:
         with:
           files: |
             dist/FixScreenshotHDR-x64.msi
-            dist/FixScreenshotHDR-x64.msix
             dist/SHA256SUMS.txt
           generate_release_notes: true

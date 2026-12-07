@@ -52,12 +52,11 @@ Grab 64-bit (`x64`) Windows 10/11 packages from the [Latest GitHub Release](http
 | File | Description |
 | --- | --- |
 | **`FixScreenshotHDR-x64.msi`** | Standard 64-bit (`win-x64`) Windows Installer (WiX). Supports per-user (no admin required) or machine-wide installation, Start Menu integration, clean Apps & Features uninstall, and requires no `.NET` runtime installation. |
-| **`FixScreenshotHDR-x64.msix`** | Microsoft Store MSIX package (`win-x64`) for Microsoft-signed distribution and automatic updates. |
 | **`SHA256SUMS.txt`** | Checksums for verifying downloaded packages. |
 
 ### Quick Start
 
-1. Install via **`winget install dantistruct.FixScreenshotHDR`**, the **Microsoft Store**, or **`FixScreenshotHDR-x64.msi`**.
+1. Install via **`winget install dantistruct.FixScreenshotHDR`** or **`FixScreenshotHDR-x64.msi`**.
 2. Open **FixScreenshotHDR** from the Start Menu to toggle the master switch (**Active** / **Inactive**), adjust shortcuts (`Win+Shift+S`, `PrintScreen`, `Ctrl+Shift+S`), or enable **Start with Windows**.
 3. Press **`Win + Shift + S`** (or **`PrintScreen`**) to snip a region (`R`), window (`W`), monitor (`F`), or all screens (`A`).
 4. Click the Windows notification (or click any item under **History**) to open that exact capture in the Windows Snipping Tool Editor.

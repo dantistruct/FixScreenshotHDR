@@ -2,7 +2,6 @@
 
 Once a tagged GitHub Release (e.g. `v1.2.3`) finishes building via `.github/workflows/release.yml`, you will have:
 - `FixScreenshotHDR-x64.msi` (WiX Windows Installer supporting both per-user and machine-wide installs)
-- `FixScreenshotHDR-x64.msix` (Microsoft Store package — upload to Partner Center for free Microsoft signing)
 - `SHA256SUMS.txt`
 
 ## First-Time Submission (via `wingetcreate`)
