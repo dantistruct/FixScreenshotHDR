@@ -41,13 +41,7 @@ Try the interactive split slider on the **[Project Page](https://dantistruct.git
 
 ## Download & Install
 
-### Install via WinGet (Recommended)
-```powershell
-winget install dantistruct.FixScreenshotHDR
-```
-
-### Direct Downloads (`x64`)
-Grab 64-bit (`x64`) Windows 10/11 packages from the [Latest GitHub Release](https://github.com/dantistruct/FixScreenshotHDR/releases/latest):
+Grab the 64-bit (`x64`) Windows 10/11 installer directly from the [Latest GitHub Release](https://github.com/dantistruct/FixScreenshotHDR/releases/latest):
 
 | File | Description |
 | --- | --- |
@@ -56,7 +50,7 @@ Grab 64-bit (`x64`) Windows 10/11 packages from the [Latest GitHub Release](http
 
 ### Quick Start
 
-1. Install via **`winget install dantistruct.FixScreenshotHDR`** or **`FixScreenshotHDR-x64.msi`**.
+1. Download and run **`FixScreenshotHDR-x64.msi`** from the [Latest GitHub Release](https://github.com/dantistruct/FixScreenshotHDR/releases/latest).
 2. Open **FixScreenshotHDR** from the Start Menu to toggle the master switch (**Active** / **Inactive**), adjust shortcuts (`Win+Shift+S`, `PrintScreen`, `Ctrl+Shift+S`), or enable **Start with Windows**.
 3. Press **`Win + Shift + S`** (or **`PrintScreen`**) to snip a region (`R`), window (`W`), monitor (`F`), or all screens (`A`).
 4. Click the Windows notification (or click any item under **History**) to open that exact capture in the Windows Snipping Tool Editor.
